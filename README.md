@@ -1,33 +1,34 @@
-# Local RAG Voice Bot
+# Time To First Token (TTFT) Monitoring
 
-Локальный AI-ассистент, который умеет отвечать на вопросы по корпоративной базе знаний и озвучивать ответы голосом. Проект оптимизирован для работы на обычном домашнем ПК (тестировалось на Ryzen 5 5600G).
+Этот проект посвящен измерению и анализу метрики **Time To First Token (TTFT)** для локально запущенных языковых моделей. Это критически важный показатель для создания отзывчивых AI-приложений.
 
-## 📊 Архитектура (Mermaid)
+## 📊 Схема LLMOps Пайплайна
 
 ```mermaid
-graph TD
-    User((Пользователь)) -->|Вопрос| Bot[local_bot.py]
-    Bot -->|Поиск контекста| DB[(SQLite DB)]
-    DB -->|Данные| Bot
-    Bot -->|Контекст + Вопрос| LLM[Ollama: Llama 3.2]
-    LLM -->|Потоковый ответ| Bot
-    Bot -->|Синтез речи| TTS[pyttsx3 / Piper]
-    TTS -->|Голосовой ответ| User
+graph LR
+    User -->|Запрос| App[Python Script]
+    App -->|API Call| Ollama[Ollama LLM]
+    Ollama -->|First Token Chunk| App
+    App -->|Calculate TTFT| Metrics[Metrics Collector]
+    App -->|Trace Data| Langfuse[Langfuse Observability]
+    Metrics -->|Visualize| Dashboard[Langfuse Dashboard]
 ```
 
 ## 🛠 Технологический стек
+- **LLM Engine:** [Ollama](https://ollama.com/)
+- **Observability:** [Langfuse](https://langfuse.com/) (Self-hosted via Docker)
 - **Язык:** Python 3.11+
-- **LLM Engine:** [Ollama](https://ollama.com/) (модель Llama 3.2)
-- **База знаний:** SQLite (RAG-подход)
-- **Синтез речи (TTS):** pyttsx3 (с поддержкой русского языка)
-- **Оркестрация:** threading (для параллельной генерации текста и речи)
+- **Библиотеки:** `ollama`, `langfuse`
 
 ## 🌟 Сложность проекта
-Сложность: ⭐⭐ (2 звезды / Junior+)
-*Проект требует базовых знаний Python и понимания того, как работают LLM и RAG-системы.*
+Сложность: ⭐⭐⭐ (3 звезды / Middle)
+*Требует настройки Docker-контейнеров для Langfuse и понимания принципов трейсинга и стриминга ответов.*
 
 ## 🚀 Как запустить
-1. Установите [Ollama](https://ollama.com/) и скачайте модель: `ollama pull llama3.2`.
-2. Установите зависимости: `pip install ollama pyttsx3`.
-3. Создайте базу данных: `python seed_db.py`.
-4. Запустите бота: `python local_bot.py`.
+1. Разверните Langfuse через Docker Compose.
+2. Установите зависимости: `pip install ollama langfuse`.
+3. Настройте ключи доступа в `.env`.
+4. Запустите скрипт мониторинга:
+   ```bash
+   python llmops_demo.py
+   ```
